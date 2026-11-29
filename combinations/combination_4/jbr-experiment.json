@@ -20,7 +20,7 @@
   "virtuosoBuffersMain": 340000,
   "virtuosoBuffersKnown": 85000,
   "readinessTimeout": 600,
-  "queryRunnerReplication": 6,
+  "queryRunnerReplication": 3,
   "queryRunnerWarmupRounds": 1,
   "queryRunnerRequestDelay": 0,
   "queryRunnerEndpointAvailabilityCheckTimeout": 1000,

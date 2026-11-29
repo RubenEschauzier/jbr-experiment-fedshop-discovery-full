@@ -1,0 +1,139 @@
+{
+  "baseOverrides": "input/discovery-overrides.yaml",
+  "jbr": [
+    "npm",
+    "run",
+    "jbr",
+    "--"
+  ],
+  "scaled": {
+    "members.offers": "scale",
+    "members.reviews": "scale",
+    "members.reviews_per_reviewer": "scale",
+    "brands.products": "scale",
+    "brands.min_products": "scale"
+  },
+  "perPod": "scaled",
+  "combinations": [
+    "derived-pattern-only",
+    "derived-extended-bound"
+  ],
+  "points": [
+    {
+      "label": "0.5",
+      "scale": 0.5,
+      "overrides": {
+        "members.offers": 500,
+        "members.reviews": 2500,
+        "members.reviews_per_reviewer": 50,
+        "brands.products": 15000,
+        "brands.min_products": 10
+      },
+      "known": {
+        "shops": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        },
+        "review_sites": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        }
+      },
+      "memoryEstimateGiB": 13.7
+    },
+    {
+      "label": "1",
+      "scale": 1,
+      "overrides": {
+        "members.offers": 1000,
+        "members.reviews": 5000,
+        "members.reviews_per_reviewer": 100,
+        "brands.products": 30000,
+        "brands.min_products": 20
+      },
+      "known": {
+        "shops": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        },
+        "review_sites": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        }
+      },
+      "memoryEstimateGiB": 13.7
+    },
+    {
+      "label": "2",
+      "scale": 2,
+      "settings": {
+        "hookSparqlEndpoint.queryTimeout": 360,
+        "queryTimeoutFallback": 480000,
+        "virtuosoBuffersMain": 680000,
+        "virtuosoBuffersKnown": 170000,
+        "readinessTimeout": 1200
+      },
+      "overrides": {
+        "members.offers": 2000,
+        "members.reviews": 10000,
+        "members.reviews_per_reviewer": 200,
+        "brands.products": 60000,
+        "brands.min_products": 40
+      },
+      "known": {
+        "shops": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        },
+        "review_sites": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        }
+      },
+      "memoryEstimateGiB": 17.5
+    },
+    {
+      "label": "4",
+      "scale": 4,
+      "optional": true,
+      "gate": {
+        "maxFailureShare": 0.1,
+        "maxMemoryPercent": 80,
+        "point": "2"
+      },
+      "settings": {
+        "hookSparqlEndpoint.queryTimeout": 720,
+        "queryTimeoutFallback": 840000,
+        "virtuosoBuffersMain": 1360000,
+        "virtuosoBuffersKnown": 340000,
+        "readinessTimeout": 2400
+      },
+      "overrides": {
+        "members.offers": 4000,
+        "members.reviews": 20000,
+        "members.reviews_per_reviewer": 400,
+        "brands.products": 120000,
+        "brands.min_products": 80
+      },
+      "known": {
+        "shops": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        },
+        "review_sites": {
+          "members": 20,
+          "known": 10,
+          "discoverable": 10
+        }
+      },
+      "memoryEstimateGiB": 24.9
+    }
+  ]
+}
