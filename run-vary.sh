@@ -29,4 +29,4 @@ status "removed images: ${images[*]}"
 npx jbr generate-combinations > output/generate-combinations.log 2>&1 || { status "FAILED: generate-combinations"; exit 1; }
 status "running the fractions (log: output/vary.log)"
 npm run vary -- run "$@" > output/vary.log 2>&1 || { status "FAILED: vary (see the end of output/vary.log)"; exit 1; }
-status "DONE: results in output-<fraction>/combination_<i>/ (1 = pattern-only, 2 = derived full + extended blocks + bound composites, 3 = traversal only; see each output-<fraction>/endpoint-fraction.json)"
+status "DONE: results in output-<fraction>/combination_<i>/ (1 = pattern-only, 2 = derived full + extended blocks + bound composites, 3 = traversal only, 4 = traversal only with the default join; see each output-<fraction>/endpoint-fraction.json)"

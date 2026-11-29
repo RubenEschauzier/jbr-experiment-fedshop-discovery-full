@@ -57,7 +57,7 @@ the same experiment: the same overrides, configurations, Dockerfiles and combina
 | `services.brands`, `.shops`, `.review_sites` | 1.0 | f ∈ {0, 0.25, 0.5, 0.75, 1}, written per fraction by the script |
 | combinations run | all 5 | pattern-only and the final configuration; at f = 0 also traversal only (SteMs and default join) |
 | `queryRunnerReplication` | 6 (+ 1 warm-up) | 3 (+ 1 warm-up) |
-| `queryInstances` | all | `[0]`: instance 0 of every template |
+| `queryInstances` | all | all (10 instances of each of the 16 templates) |
 
 f = 1 is the default point's coverage. It is run here too, so that every point of the axis has the same queries,
 replications and generator, and the script checks its data against the other fractions'. At f = 0 the known members (half the shops and review
@@ -136,7 +136,9 @@ If a check fails, nothing is run, and a fingerprint that differs is kept in `fin
 
 ## Changes
 
-**2026-11-29: `default` also runs at f = 0.**
+**2026-11-29: `default` also runs at f = 0, and all query instances.**
+* `queryInstances` `[]`: all 10 instances of the 16 templates (was `[0]`). *Why:* one instance per template makes
+  a template's result depend on that instance's constants; all instances average that out, as in the full experiment.
 * Added `default` to the f = 0 combinations, next to `adaptive-only`. *Why:* so the SteMs join can be compared
   with Comunica's default join at coverage 0 too.
 
