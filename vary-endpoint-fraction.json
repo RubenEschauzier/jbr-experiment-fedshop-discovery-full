@@ -27,7 +27,8 @@
       "combinations": [
         "derived-pattern-only",
         "derived-extended-bound",
-        "adaptive-only"
+        "adaptive-only",
+        "default"
       ]
     },
     {

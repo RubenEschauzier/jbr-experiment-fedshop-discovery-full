@@ -55,7 +55,7 @@ the same experiment: the same overrides, configurations, Dockerfiles and combina
 | | full experiment (the default point) | this experiment |
 |---|---|---|
 | `services.brands`, `.shops`, `.review_sites` | 1.0 | f ∈ {0, 0.25, 0.5, 0.75, 1}, written per fraction by the script |
-| combinations run | all 5 | pattern-only and the final configuration; at f = 0 also traversal only |
+| combinations run | all 5 | pattern-only and the final configuration; at f = 0 also traversal only (SteMs and default join) |
 | `queryRunnerReplication` | 6 (+ 1 warm-up) | 3 (+ 1 warm-up) |
 | `queryInstances` | all | `[0]`: instance 0 of every template |
 
@@ -82,7 +82,7 @@ The `alg` factor, in combination order (the same as in the full experiment):
 | 1 | `derived-pattern-only` | pattern-only: traversal + every triple pattern delegated to the pod's endpoint (the baseline) | every fraction |
 | 2 | `derived-extended-bound` | derived full + extended blocks + bound composites: the final configuration | every fraction |
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) | f = 0 |
-| 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join | no |
+| 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join | f = 0 |
 
 Every combination has its own Dockerfile, `input/dockerfiles/Dockerfile-client-<alg>`. They are the same except
 that `derived-extended-bound` sets `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1`. All use the engine
@@ -135,6 +135,10 @@ If a check fails, nothing is run, and a fingerprint that differs is kept in `fin
 `endpoint-fraction.json` is the fraction as generated. Per kind it gives the known and discoverable publishers, those with an endpoint, and the share of their products, offers or reviews behind one. For brands it also gives `poolFraction`, the same share over the products that shops and review sites deal in (`members.pool`). Over all discoverable publishers, including the reviewers, it gives `discoverableTripleFraction`. `coverage.csv` has one row per query instance: the discoverable publishers its answer needs (the workload analysis' `storages_needed`), how many of them have an endpoint, and which share of their triples.
 
 ## Changes
+
+**2026-11-29: `default` also runs at f = 0.**
+* Added `default` to the f = 0 combinations, next to `adaptive-only`. *Why:* so the SteMs join can be compared
+  with Comunica's default join at coverage 0 too.
 
 **2026-11-26: aligned with the full experiment of 2026-11-25 and with axis A1 of the evaluation plan.**
 * Merged `master` (the full experiment): the `alg` factor, per-`alg` Dockerfiles and configs, the default-point
