@@ -12,7 +12,7 @@
   "configOverrides": "input/discovery-overrides.yaml",
   "queryForm": "plain",
   "sourceNamespaces": true,
-  "queryInstances": [0],
+  "queryInstances": [],
   "endpointUrl": "http://localhost:3001/sparql",
   "proxyControlPort": 3999,
   "proxyRequestLog": false,

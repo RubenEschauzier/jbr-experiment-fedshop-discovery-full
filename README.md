@@ -47,7 +47,7 @@ This experiment is axis A2 (federation size) of the evaluation plan
 default point of the full experiment (`jbr-experiment-fedshop-discovery-full`, branch `master`). Every pod keeps its
 size, and the **known federation stays fixed: 10 known shops and 10 known review sites at every scale**. Otherwise
 it is the same experiment as the coverage axis (branch `experiment/vary-endpoint-fraction`): the same overrides,
-configurations, Dockerfiles, 3 measured replications + 1 warm-up, and instance 0 of every template.
+configurations, Dockerfiles, 3 measured replications + 1 warm-up, and all instances of every template.
 
 | | x0.5 | x1 (default point) | x2 | x4 (optional) |
 |---|---|---|---|---|
@@ -170,6 +170,10 @@ timeout, the queries that failed, each component's peak memory) and `point.json`
 measured federation per kind, the images, the warnings).
 
 ## Changes
+
+**2026-11-29: all query instances.**
+* `queryInstances` `[]`: all 10 instances of the 16 templates (was `[0]`). *Why:* one instance per template makes
+  a template's result depend on that instance's constants; all instances average that out, as in the full experiment.
 
 **2026-11-26: created, from the full experiment of 2026-11-25 (`master`), for axis A2 of the evaluation plan.**
 * The known federation is fixed (10 shops, 10 review sites); only the discoverable part scales. *Why:* the axis asks
