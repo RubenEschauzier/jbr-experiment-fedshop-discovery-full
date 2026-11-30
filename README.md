@@ -72,8 +72,26 @@ regenerated once; the combinations share it) and runs all combinations.
     in every container on the network; about once in 60 starts the proxy failed on it with `EADDRINUSE`, which
     stopped the full run of 2026-11-25 at combination 1 (resumed with `resume-full.sh`);
   * counts requests the engine closed before their answer ended (status 499), reported as `requestsAborted` by the
-    jbr experiment package (from the version after 0.2.0). *Why:* such an answer is lost to the engine but was
-    counted as neither an error nor a failure.
+    jbr experiment package (from 0.3.0). *Why:* such an answer is lost to the engine but was counted as neither an
+    error nor a failure.
+* `@rubeneschauzier/jbr-experiment-fedshop-discovery` `^0.3.0` (was `^0.2.0`). It sets Virtuoso's `IriCacheSize` to
+  10,000,000 in both containers (`virtuosoIriCacheSize`), and `prepare` and `run` stop with the value to set when the
+  caches cannot hold all IRIs and IRI prefixes of the data. *Why:* by default these caches held fewer entries than
+  the data has, and under concurrent queries Virtuoso corrupted IRIs in its answers when it evicted from them: an
+  answer had the right number of rows, but some IRIs carried another IRI's prefix, until Virtuoso restarted. Rows
+  were lost without an error (q15 instance 0 lost half its rows in one run), and at larger pod sizes Virtuoso
+  crashed. With caches that hold every entry, a replay of 264,000 logged queries at 128 at a time gave no wrong
+  answer in two rounds, where it did within the first round before. The setting is written when a database is
+  created, so it needs `jbr prepare -f`.
+* The engine image of 2026-11-30 (`rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`,
+  `sha256:85e8d3040ea3…`):
+  * sends the pattern requests that a composite already answers at once, as pattern-only does. Holding them back
+    until the composites are answered is now the engine option `deferCompositeCoveredPatterns`, off by default.
+    *Why:* on SolidBench holding back delayed the first row of discover-7 (0.41–0.43 s, against 0.32–0.33 s without
+    it) and gained nothing;
+  * decides whether a composite row anchored at a blank node was already produced by traversal using the pod it
+    came from. *Why:* such a row was compared with the composites of whichever pod registered first, so it was not
+    recognised and came out twice (SolidBench interactive-short-3: 12 rows instead of 9).
 
 **2026-11-25: aligned with the design of the instance-0 experiment of 2026-11-24/25.**
 * `alg` is now `derived`, `derived-pattern-only`, `derived-extended-bound`, `adaptive-only` and `default`. Added
