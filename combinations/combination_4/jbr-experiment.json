@@ -38,7 +38,7 @@
     "contextClient": "input/context-client.json",
     "additionalBinds": [],
     "clientPort": 3001,
-    "clientLogLevel": "error",
+    "clientLogLevel": "warn",
     "queryTimeout": 180,
     "maxMemory": 8192
   }
