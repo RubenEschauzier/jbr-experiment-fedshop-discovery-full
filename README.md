@@ -62,6 +62,19 @@ regenerated once; the combinations share it) and runs all combinations.
 
 ## Changes
 
+**2026-11-30: for the runs after the full run of 2026-11-25.**
+* `clientLogLevel`: `warn` (was `error`). *Why:* the engine runs with `--lenient`, which turns a failing source into a
+  warning and goes on without its answer. At `error` these warnings were not kept, so a lost answer left no trace
+  (q15 instance 0 lost half its rows in 1 of 6 runs of derived full, with no request error).
+* The generator image of 2026-11-30 (its proxy):
+  * listens on the container's own addresses for the query services instead of on all addresses. *Why:* the
+    service ports lie in Linux's ephemeral range, where Docker's DNS server (127.0.0.11) listens on a random port
+    in every container on the network; about once in 60 starts the proxy failed on it with `EADDRINUSE`, which
+    stopped the full run of 2026-11-25 at combination 1 (resumed with `resume-full.sh`);
+  * counts requests the engine closed before their answer ended (status 499), reported as `requestsAborted` by the
+    jbr experiment package (from the version after 0.2.0). *Why:* such an answer is lost to the engine but was
+    counted as neither an error nor a failure.
+
 **2026-11-25: aligned with the design of the instance-0 experiment of 2026-11-24/25.**
 * `alg` is now `derived`, `derived-pattern-only`, `derived-extended-bound`, `adaptive-only` and `default`. Added
   `derived-extended-bound` (the final configuration). Dropped `derived-no-prio`, with its config. *Why:* the
