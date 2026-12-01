@@ -17,10 +17,7 @@
     "shops": 10,
     "review_sites": 10
   },
-  "combinations": [
-    "derived-pattern-only",
-    "derived-extended-bound"
-  ],
+  "combinations": [{"alg": "derived-pattern-only"}, {"alg": "derived-extended-bound"}, {"alg": "fedx"}, {"alg": "fedx-no-bind"}],
   "points": [
     {
       "label": "0.5",
