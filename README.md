@@ -104,9 +104,11 @@ The `alg` factor, in combination order (the same as in the full experiment):
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) | no |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join | no |
 
-Every combination has its own Dockerfile, `input/dockerfiles/Dockerfile-client-<alg>`. They are the same except
-that `derived-extended-bound` sets `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1`. All use the engine
-image `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`.
+All combinations build on one Dockerfile, `input/dockerfiles/Dockerfile-client`, on the engine image
+`rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`,
+and differ only in their engine config, `input/configs/config-client-<alg>.json`. `derived-extended-bound`
+imports the engine's `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`,
+which turns on extended blocks (`extendBlocks`) and bound composites (`boundComposites`).
 
 ## The script: `scripts/vary-scale.js`
 
@@ -170,6 +172,15 @@ timeout, the queries that failed, each component's peak memory) and `point.json`
 measured federation per kind, the images, the warnings).
 
 ## Changes
+
+**2026-12-01: the arms differ in their engine config only.**
+* One Dockerfile, `input/dockerfiles/Dockerfile-client`, for every combination. `derived-extended-bound` imports the
+  engine config `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`
+  instead of setting `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1` in a Dockerfile of its own. *Why:*
+  the engine reads extended blocks and bound composites as config options now, and refuses the variables (an old
+  Dockerfile then fails at the start rather than running without them), so a configuration is one config file.
+  This needs an engine image built after that change: with an older `:dev` the new engine config does not exist
+  and the engine does not start.
 
 **2026-12-01: `scripts/vary-scale.js` measures large federations.**
 * The file walk collects every file into one array, and the storages are counted from the documents per storage.
