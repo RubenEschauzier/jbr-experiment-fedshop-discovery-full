@@ -589,14 +589,16 @@ function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
 }
 
-/** Files under a directory, relative to it, sorted, with their sizes. */
-function walk(dir, prefix = '') {
-  const out = [];
+/**
+ * Files under a directory, relative to it, sorted, with their sizes. Collected into one array: spreading a
+ * subtree's files into push() overflows the stack for a few hundred thousand files.
+ */
+function walk(dir, prefix = '', out = []) {
   for (const entry of fs.readdirSync(Path.join(dir, prefix), { withFileTypes: true })
     .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      out.push(...walk(dir, rel));
+      walk(dir, rel, out);
     } else if (entry.isFile()) {
       out.push({ rel, size: fs.statSync(Path.join(dir, rel)).size });
     }
@@ -658,7 +660,7 @@ function measure(generated) {
   return {
     pods: Object.values(kinds).reduce((sum, k) => sum + k.pods, 0),
     triples: Object.values(kinds).reduce((sum, k) => sum + k.triples, 0),
-    storages: new Set(files.map(f => f.rel.split('/')[0]).filter(name => files.some(f => f.rel.startsWith(`${name}/`)))).size,
+    storages: Object.keys(documents).length,
     documents: files.filter(f => Path.basename(f.rel) !== '.meta').length,
     generatedBytes: generatedFiles.reduce((sum, f) => sum + f.size, 0),
     kinds,
