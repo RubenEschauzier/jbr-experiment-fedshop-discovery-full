@@ -29,7 +29,7 @@
   "hookSparqlEndpoint": {
     "@id": "urn:jbr:fedshop-discovery-full-experiment:combination_1:hookSparqlEndpoint",
     "@type": "HookSparqlEndpointComunica",
-    "dockerfileClient": "input/dockerfiles/Dockerfile-client-derived-pattern-only",
+    "dockerfileClient": "input/dockerfiles/Dockerfile-client",
     "resourceConstraints": {
       "@type": "StaticDockerResourceConstraints",
       "cpu_percentage": 100

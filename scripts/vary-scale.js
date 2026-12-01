@@ -498,7 +498,7 @@ function loadConfig(configPath) {
   };
 }
 
-/** The factor values of every combination, in jbr's order (as jbr's FullFactorialCombinationProvider). */
+/** The factor values of every combination of a full factorial, in jbr's order (as jbr's FullFactorialCombinationProvider). */
 function factorCombinations(factors) {
   let combinations = [ {} ];
   for (const [ factor, values ] of Object.entries(factors)) {
@@ -528,7 +528,10 @@ function readCombinations(experiment) {
   if (names.length === 0) {
     throw new Error(`No combinations/combination_*/${EXPERIMENT_CONFIG}: run npm run jbr -- generate-combinations first`);
   }
-  const factors = factorCombinations(provider.factors ?? {});
+  // A FractionalCombinationProvider lists its combinations; a FullFactorialCombinationProvider gives their factors
+  const factors = provider['@type'] === 'FractionalCombinationProvider' ?
+    provider.combinations ?? [] :
+    factorCombinations(provider.factors ?? {});
   if (names.length !== factors.length || names.some((name, i) => name !== `combination_${i}`)) {
     throw new Error(`combinations/ holds ${names.join(', ')}, but jbr-combinations.json gives ${factors.length} ` +
       'combinations: run npm run jbr -- generate-combinations again');
@@ -589,14 +592,16 @@ function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
 }
 
-/** Files under a directory, relative to it, sorted, with their sizes. */
-function walk(dir, prefix = '') {
-  const out = [];
+/**
+ * Files under a directory, relative to it, sorted, with their sizes. Collected into one array: spreading a
+ * subtree's files into push() overflows the stack for a few hundred thousand files.
+ */
+function walk(dir, prefix = '', out = []) {
   for (const entry of fs.readdirSync(Path.join(dir, prefix), { withFileTypes: true })
     .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      out.push(...walk(dir, rel));
+      walk(dir, rel, out);
     } else if (entry.isFile()) {
       out.push({ rel, size: fs.statSync(Path.join(dir, rel)).size });
     }
@@ -658,7 +663,7 @@ function measure(generated) {
   return {
     pods: Object.values(kinds).reduce((sum, k) => sum + k.pods, 0),
     triples: Object.values(kinds).reduce((sum, k) => sum + k.triples, 0),
-    storages: new Set(files.map(f => f.rel.split('/')[0]).filter(name => files.some(f => f.rel.startsWith(`${name}/`)))).size,
+    storages: Object.keys(documents).length,
     documents: files.filter(f => Path.basename(f.rel) !== '.meta').length,
     generatedBytes: generatedFiles.reduce((sum, f) => sum + f.size, 0),
     kinds,
@@ -836,7 +841,11 @@ function health(target, combinations, effective) {
     const errors = rows.filter(r => r.error === 'true');
     const incomplete = rows.filter(r => r.complete === 'false');
     const atTimeout = rows.filter(r => Number(r.time) >= AT_TIMEOUT * timeoutMs);
-    const failed = rows.filter(r => r.error === 'true' || r.complete === 'false' || Number(r.time) >= AT_TIMEOUT * timeoutMs);
+    // A federation engine (queryForm federation) does not reach publishers without an endpoint, so its incomplete
+    // answers are reported, but no failure
+    const incompleteFails = factors.form !== 'federation';
+    const failed = rows.filter(r => r.error === 'true' || (incompleteFails && r.complete === 'false') ||
+      Number(r.time) >= AT_TIMEOUT * timeoutMs);
     const memory = memoryPeaks(output);
     const engine = memory['sparql-endpoint-comunica'];
     result.combinations[name ?? 'output'] = {
@@ -844,6 +853,7 @@ function health(target, combinations, effective) {
       executions: rows.length,
       errors: errors.length,
       incomplete: incomplete.length,
+      ...incompleteFails ? {} : { incompleteExpected: true },
       atTimeout: atTimeout.length,
       failed: failed.length,
       failureShare: rows.length > 0 ? round(failed.length / rows.length, 4) : 1,
@@ -1311,6 +1321,6 @@ if (require.main === module) {
 
 module.exports = {
   brandSizes, pyRound, readSection, readKey, hasKey, setKey, generatorSettings, feasibility, knownMembers,
-  scaleOverrides, factorCombinations, selectCombinations, measure, instances, health, gateProblems, checkGenerated,
+  scaleOverrides, factorCombinations, readCombinations, selectCombinations, measure, instances, health, gateProblems, checkGenerated,
   compareWithPoints, memoryEstimate, parseArgs, effectiveSettings, loadConfig, plan, imageChanges, defaultConfig,
 };

@@ -103,10 +103,22 @@ The `alg` factor, in combination order (the same as in the full experiment):
 | 2 | `derived-extended-bound` | derived full + extended blocks + bound composites: the final configuration | every point |
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) | no |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join | no |
+| 5 | `fedx` | FedX in Comunica: Comunica's own federation over every endpoint, no traversal: ASK source selection, exclusive groups, bound joins (blocks of 16) | every point |
+| 6 | `fedx-no-bind` | as `fedx`, without the joins that send bindings to a source: every operation fetched whole and joined locally | every point |
 
-Every combination has its own Dockerfile, `input/dockerfiles/Dockerfile-client-<alg>`. They are the same except
-that `derived-extended-bound` sets `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1`. All use the engine
-image `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`.
+The `form` factor is the query form (the package's `queryForm`, 0.5.0 or later): `plain` for every traversal arm, `federation`
+for the FedX arms, which get every publisher's endpoint (known or not) as their sources and no documents, the
+federation given up front as FedX expects. Both FedX arms import an engine config of the same engine image
+(`config-fedshop-discovery-fedx.json`, `-fedx-no-bind.json`), with the same HTTP layer and simulated latency as the
+other arms. The taxonomy and the reviewers run no endpoint, so FedX cannot reach their data, and answers that need
+it are incomplete: compare FedX's times with the other arms' only on the queries every compared arm answers
+completely (`complete` and `recall` in `query-executions.csv`), and report its recall beside them.
+
+All combinations build on one Dockerfile, `input/dockerfiles/Dockerfile-client`, on the engine image
+`rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`,
+and differ only in their engine config, `input/configs/config-client-<alg>.json`. `derived-extended-bound`
+imports the engine's `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`,
+which turns on extended blocks (`extendBlocks`) and bound composites (`boundComposites`).
 
 ## The script: `scripts/vary-scale.js`
 
@@ -171,15 +183,31 @@ measured federation per kind, the images, the warnings).
 
 ## Changes
 
-**2026-12-01: x4 generated with a larger Node heap for the generator.** The first x4 attempt failed in data
-generation: rdf-dataset-fragmenter, which the generator runs to lay out the containers (`place_in_containers` in
-fedshop-discovery's `layout.py`), ran out of Node's default heap of 4 GB (`JavaScript heap out of memory`); x0.5, x1
-and x2 had fitted in it. The jbr experiment package (0.3.0) starts the generator container without environment
-variables, so on the VM its installed copy (`node_modules/.../lib/ExperimentFedShopDiscovery.js`, `runGenerator`)
-was patched to pass `NODE_OPTIONS=--max-old-space-size=16384` to that container, and x4 was run on its own
-(`./run-vary.sh --include 4 --ignore-gate`, keeping the images of the complete points). The heap limit does not
-change what is generated: same generator image, same data. The logs up to x2 are kept as
-`output/vary-to-x2.log` and `output/run-vary-to-x2.log`. To do: a generator-environment option in the package.
+**2026-12-01: FedX baselines.**
+* Two combinations, `fedx` and `fedx-no-bind` (5 and 6), in the query form `federation`; the combinations are now listed
+  (`FractionalCombinationProvider`, factors `alg` and `form`), the existing ones unchanged in order and number.
+  *Why:* an established federation engine as the baseline, on the same engine (Comunica's own FedX-style
+  federation) so that only the algorithm differs; without bound joins as well, in case they are too heavy. Needs
+  package 0.5.0 and an engine image with the FedX configs.
+* The FedX arms run at every point (`combinations` in the vary config, now objects of factor values). In the
+  health check their incomplete answers are reported (`incompleteExpected`) but are no failure, so they do not
+  hold a gate. *Why:* FedX is incomplete by construction where data has no endpoint.
+
+**2026-12-01: the arms differ in their engine config only.**
+* One Dockerfile, `input/dockerfiles/Dockerfile-client`, for every combination. `derived-extended-bound` imports the
+  engine config `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`
+  instead of setting `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1` in a Dockerfile of its own. *Why:*
+  the engine reads extended blocks and bound composites as config options now, and refuses the variables (an old
+  Dockerfile then fails at the start rather than running without them), so a configuration is one config file.
+  This needs an engine image built after that change: with an older `:dev` the new engine config does not exist
+  and the engine does not start.
+
+**2026-12-01: `scripts/vary-scale.js` measures large federations.**
+* The file walk collects every file into one array, and the storages are counted from the documents per storage.
+  *Why:* x4 of the pod-size axis (`experiment/vary-pod-size`) stopped after its generation with `Maximum call stack
+  size exceeded`: the walk spread each subtree's files into `push()`, which overflows the stack for a few hundred
+  thousand files, and the storage count compared every file with every other. x4 here would have hit the same. A
+  tree of 300,000 documents now takes 1.9 s.
 
 **2026-11-30: the generator, engine and jbr experiment package of 2026-11-30.**
 * `clientLogLevel`: `warn` (was `error`), as in the full experiment. *Why:* the engine runs with `--lenient`, which

@@ -128,6 +128,27 @@ test('combinations: jbr\'s order, and a selection by factor values', () => {
   assert.throws(() => s.selectCombinations([ 'z' ], combinations, 'x'), /no combination/u);
 });
 
+test('combinations: a FractionalCombinationProvider lists them, selected by any of their factor values', () => {
+  const dir = fs.mkdtempSync(Path.join(os.tmpdir(), 'vary-scale-'));
+  try {
+    const listed = [ { alg: 'a', form: 'plain' }, { alg: 'b', form: 'plain' }, { alg: 'fedx', form: 'federation' } ];
+    fs.writeFileSync(Path.join(dir, 'jbr-combinations.json'), JSON.stringify({
+      '@type': 'FractionalCombinationProvider', commonGenerated: true, combinations: listed,
+    }));
+    for (let i = 0; i < listed.length; i++) {
+      fs.mkdirSync(Path.join(dir, 'combinations', `combination_${i}`), { recursive: true });
+      fs.writeFileSync(Path.join(dir, 'combinations', `combination_${i}`, 'jbr-experiment.json'), '{}');
+    }
+    const combinations = s.readCombinations(dir);
+    assert.deepEqual(combinations.map(c => c.factors), listed);
+    assert.deepEqual(s.selectCombinations([ { alg: 'fedx' }, { alg: 'a' } ], combinations, 'x').map(c => c.id), [ 0, 2 ]);
+    assert.deepEqual(s.selectCombinations([ { form: 'plain' } ], combinations, 'x').map(c => c.id), [ 0, 1 ]);
+    assert.throws(() => s.selectCombinations([ 'a' ], combinations, 'x'), /an object of factor values/u);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('parseArgs: --include takes labels with or without x, comma-separated or repeated', () => {
   const { command, options } = s.parseArgs([ 'run', '--include', 'x4', '--include=8,16', '--ignore-gate' ]);
   assert.equal(command, 'run');
@@ -171,6 +192,13 @@ test('health counts errors, incomplete answers and timeouts; the gate reads it',
     assert.match(problems[0], /failed 3\/5/u);
     assert.deepEqual(s.gateProblems({ maxFailureShare: 0.7, maxMemoryPercent: 60 }, h).length, 1);
     assert.deepEqual(s.gateProblems({ maxFailureShare: 0.7, maxMemoryPercent: 80 }, h), []);
+    // A federation engine's incomplete answers are expected: reported, but no failure
+    const f = s.health(dir, [ { name: 'combination_1', factors: { alg: 'fedx', form: 'federation' } } ], effective)
+      .combinations.combination_1;
+    assert.equal(f.incomplete, 1);
+    assert.equal(f.incompleteExpected, true);
+    assert.equal(f.failed, 2);
+    assert.deepEqual(f.failedQueries, [ 'q03#0', 'q04#0' ]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
