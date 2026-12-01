@@ -84,9 +84,11 @@ The `alg` factor, in combination order (the same as in the full experiment):
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) | f = 0 |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join | f = 0 |
 
-Every combination has its own Dockerfile, `input/dockerfiles/Dockerfile-client-<alg>`. They are the same except
-that `derived-extended-bound` sets `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1`. All use the engine
-image `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`.
+All combinations build on one Dockerfile, `input/dockerfiles/Dockerfile-client`, on the engine image
+`rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`,
+and differ only in their engine config, `input/configs/config-client-<alg>.json`. `derived-extended-bound`
+imports the engine's `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`,
+which turns on extended blocks (`extendBlocks`) and bound composites (`boundComposites`).
 
 If the full run does not confirm the final configuration, the plan falls back to derived full: replace
 `derived-extended-bound` by `derived` in `combinations` of `vary-endpoint-fraction.json`.
@@ -135,6 +137,15 @@ If a check fails, nothing is run, and a fingerprint that differs is kept in `fin
 `endpoint-fraction.json` is the fraction as generated. Per kind it gives the known and discoverable publishers, those with an endpoint, and the share of their products, offers or reviews behind one. For brands it also gives `poolFraction`, the same share over the products that shops and review sites deal in (`members.pool`). Over all discoverable publishers, including the reviewers, it gives `discoverableTripleFraction`. `coverage.csv` has one row per query instance: the discoverable publishers its answer needs (the workload analysis' `storages_needed`), how many of them have an endpoint, and which share of their triples.
 
 ## Changes
+
+**2026-12-01: the arms differ in their engine config only.**
+* One Dockerfile, `input/dockerfiles/Dockerfile-client`, for every combination. `derived-extended-bound` imports the
+  engine config `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`
+  instead of setting `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1` in a Dockerfile of its own. *Why:*
+  the engine reads extended blocks and bound composites as config options now, and refuses the variables (an old
+  Dockerfile then fails at the start rather than running without them), so a configuration is one config file.
+  This needs an engine image built after that change: with an older `:dev` the new engine config does not exist
+  and the engine does not start.
 
 **2026-12-01: the fingerprint walks large trees.**
 * The file walk of the fingerprint collects every file into one array. *Why:* the same walk in
