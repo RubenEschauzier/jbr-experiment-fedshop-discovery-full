@@ -136,6 +136,12 @@ If a check fails, nothing is run, and a fingerprint that differs is kept in `fin
 
 ## Changes
 
+**2026-12-01: the fingerprint walks large trees.**
+* The file walk of the fingerprint collects every file into one array. *Why:* the same walk in
+  `scripts/vary-scale.js` stopped x4 of the pod-size axis with `Maximum call stack size exceeded`: spreading a
+  subtree's files into `push()` overflows the stack for a few hundred thousand files. Here it spreads one storage at
+  a time, which has stayed below that, but a larger storage would hit it.
+
 **2026-11-30: the generator, engine and jbr experiment package of 2026-11-30.**
 * `clientLogLevel`: `warn` (was `error`), as in the full experiment. *Why:* the engine runs with `--lenient`, which
   turns a failing source into a warning and goes on without its answer. At `error` these warnings were not kept, so a

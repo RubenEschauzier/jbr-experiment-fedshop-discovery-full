@@ -398,13 +398,13 @@ function sha256(data) {
 }
 
 /** Files under a directory, relative to it, sorted. */
-function walk(dir, prefix = '') {
-  const out = [];
+function walk(dir, prefix = '', out = []) {
+  // One array for the whole tree: spreading a subtree's files into push() overflows the stack for large trees
   for (const entry of fs.readdirSync(Path.join(dir, prefix), { withFileTypes: true })
     .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      out.push(...walk(dir, rel));
+      walk(dir, rel, out);
     } else if (entry.isFile()) {
       out.push(rel);
     }
