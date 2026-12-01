@@ -88,8 +88,8 @@ npm run vary -- status                                                          
 the components' peak memory stayed below 80% of the host's. `--ignore-gate` runs it anyway. Complete points are
 skipped, so `--include 4` after x2 runs only x4.
 
-`run-vary.sh` removes every image the experiment uses on a fresh start, so prepare pulls the newest `:dev` generator
-and engine images. Once a point is complete it keeps them, since every point must come from the same generator and
+`run-vary.sh` removes every image the experiment uses on a fresh start, so prepare pulls the template's generator
+image and the newest `:dev` engine image. Once a point is complete it keeps them, since every point must come from the same generator and
 engine; `--fresh-images` removes them anyway. Progress is in `output/STATUS`.
 
 ## Configurations
@@ -182,6 +182,23 @@ timeout, the queries that failed, each component's peak memory) and `point.json`
 measured federation per kind, the images, the warnings).
 
 ## Changes
+
+**2026-12-01: every point again, with the query services on one port and the FedX arms.**
+* Generator image `rubeneschauzier/fedshop-discovery-generator:0.4.0` (was `:dev` of 2026-11-30): every query service
+  of a Virtuoso container listens on one port, under its own host name, instead of on a port of its own. *Why:* x4
+  failed while loading: the main Virtuoso container opened 1680 HTTP listeners, one per discovered pod's service, and
+  Virtuoso watches its sockets with `select()`, which handles at most 1024 (`FD_SETSIZE`, fixed when Virtuoso is
+  compiled), so it stopped with `Exceeded maximum number of FD_SETSIZE` and crashed; the workload step then timed out
+  after 7200 s. The engines see the same URLs. `run-vary.sh` now removes the template's generator image on a fresh
+  start, not `:dev`.
+* `@rubeneschauzier/jbr-experiment-fedshop-discovery` `^0.5.1` (was `^0.5.0`): the generator runs with Node's heap
+  limit at 16 GB. *Why:* x4 also failed in its data generation: the fragmenter ran out of Node's default heap of about
+  4 GB. The x4 attempt of 2026-12-01 ran with this setting patched into `node_modules` on the VM.
+* All points (x0.5, x1, x2, x4) run again, each with all four arms (pattern-only, derived-extended-bound, fedx,
+  fedx-no-bind), so that they share one generator, engine and serving. *Why:* the earlier points ran with the
+  generator of 2026-11-30 and without the FedX arms; x1 run again also shows whether serving on one port changes the
+  times. The earlier results (x0.5, x1, x2; pattern-only and derived-extended-bound) are kept on the VM in
+  `~/n-pods-old-2026-12-01/`.
 
 **2026-12-01: FedX baselines.**
 * Two combinations, `fedx` and `fedx-no-bind` (5 and 6), in the query form `federation`; the combinations are now listed
