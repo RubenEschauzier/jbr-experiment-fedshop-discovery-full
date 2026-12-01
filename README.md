@@ -117,6 +117,16 @@ The `alg` factor, in combination order (the same as in the full experiment):
 | 2 | `derived-extended-bound` | derived full + extended blocks + bound composites: the final configuration | every point |
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) | no |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join | no |
+| 5 | `fedx` | FedX in Comunica: Comunica's own federation over every endpoint, no traversal: ASK source selection, exclusive groups, bound joins (blocks of 16) | every point |
+| 6 | `fedx-no-bind` | as `fedx`, without the joins that send bindings to a source: every operation fetched whole and joined locally | every point |
+
+The `form` factor is the query form (the package's `queryForm`, 0.5.0 or later): `plain` for every traversal arm, `federation`
+for the FedX arms, which get every publisher's endpoint (known or not) as their sources and no documents, the
+federation given up front as FedX expects. Both FedX arms import an engine config of the same engine image
+(`config-fedshop-discovery-fedx.json`, `-fedx-no-bind.json`), with the same HTTP layer and simulated latency as the
+other arms. The taxonomy and the reviewers run no endpoint, so FedX cannot reach their data, and answers that need
+it are incomplete: compare FedX's times with the other arms' only on the queries every compared arm answers
+completely (`complete` and `recall` in `query-executions.csv`), and report its recall beside them.
 
 All combinations build on one Dockerfile, `input/dockerfiles/Dockerfile-client`, on the engine image
 `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`,
@@ -188,6 +198,16 @@ timeout, the queries that failed, each component's peak memory) and `point.json`
 measured federation per kind, the images, the warnings).
 
 ## Changes
+
+**2026-12-01: FedX baselines.**
+* Two combinations, `fedx` and `fedx-no-bind` (5 and 6), in the query form `federation`; the combinations are now listed
+  (`FractionalCombinationProvider`, factors `alg` and `form`), the existing ones unchanged in order and number.
+  *Why:* an established federation engine as the baseline, on the same engine (Comunica's own FedX-style
+  federation) so that only the algorithm differs; without bound joins as well, in case they are too heavy. Needs
+  package 0.5.0 and an engine image with the FedX configs.
+* The FedX arms run at every point (`combinations` in the vary config, now objects of factor values). In the
+  health check their incomplete answers are reported (`incompleteExpected`) but are no failure, so they do not
+  hold a gate. *Why:* FedX is incomplete by construction where data has no endpoint.
 
 **2026-12-01: the arms differ in their engine config only.**
 * One Dockerfile, `input/dockerfiles/Dockerfile-client`, for every combination. `derived-extended-bound` imports the

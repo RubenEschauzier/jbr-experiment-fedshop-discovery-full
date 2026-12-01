@@ -14,10 +14,7 @@
     "brands.min_products": "scale"
   },
   "perPod": "scaled",
-  "combinations": [
-    "derived-pattern-only",
-    "derived-extended-bound"
-  ],
+  "combinations": [{"alg": "derived-pattern-only"}, {"alg": "derived-extended-bound"}, {"alg": "fedx"}, {"alg": "fedx-no-bind"}],
   "points": [
     {
       "label": "0.5",
