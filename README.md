@@ -171,6 +171,16 @@ measured federation per kind, the images, the warnings).
 
 ## Changes
 
+**2026-12-01: x4 generated with a larger Node heap for the generator.** The first x4 attempt failed in data
+generation: rdf-dataset-fragmenter, which the generator runs to lay out the containers (`place_in_containers` in
+fedshop-discovery's `layout.py`), ran out of Node's default heap of 4 GB (`JavaScript heap out of memory`); x0.5, x1
+and x2 had fitted in it. The jbr experiment package (0.3.0) starts the generator container without environment
+variables, so on the VM its installed copy (`node_modules/.../lib/ExperimentFedShopDiscovery.js`, `runGenerator`)
+was patched to pass `NODE_OPTIONS=--max-old-space-size=16384` to that container, and x4 was run on its own
+(`./run-vary.sh --include 4 --ignore-gate`, keeping the images of the complete points). The heap limit does not
+change what is generated: same generator image, same data. The logs up to x2 are kept as
+`output/vary-to-x2.log` and `output/run-vary-to-x2.log`. To do: a generator-environment option in the package.
+
 **2026-11-30: the generator, engine and jbr experiment package of 2026-11-30.**
 * `clientLogLevel`: `warn` (was `error`), as in the full experiment. *Why:* the engine runs with `--lenient`, which
   turns a failing source into a warning and goes on without its answer. At `error` these warnings were not kept, so a
