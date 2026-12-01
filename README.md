@@ -52,15 +52,26 @@ The `alg` factor, in combination order:
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join |
 
-Every combination has its own Dockerfile, `input/dockerfiles/Dockerfile-client-<alg>`. They are the same except
-that `derived-extended-bound` sets `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1`. All use the engine
-image `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`.
+All combinations build on one Dockerfile, `input/dockerfiles/Dockerfile-client`, on the engine image
+`rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev`,
+and differ only in their engine config, `input/configs/config-client-<alg>.json`. `derived-extended-bound`
+imports the engine's `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`,
+which turns on extended blocks (`extendBlocks`) and bound composites (`boundComposites`).
 
 `run-full.sh` removes every image the experiment uses (so that prepare pulls the newest `:dev` generator and engine
 images and rebuilds the client images on them), generates the combinations, prepares once with `-f` (the data is
 regenerated once; the combinations share it) and runs all combinations.
 
 ## Changes
+
+**2026-12-01: the arms differ in their engine config only.**
+* One Dockerfile, `input/dockerfiles/Dockerfile-client`, for every combination. `derived-extended-bound` imports the
+  engine config `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound.json`
+  instead of setting `DERIVED_EXTEND_BLOCKS=1` and `DERIVED_BOUND_COMPOSITES=1` in a Dockerfile of its own. *Why:*
+  the engine reads extended blocks and bound composites as config options now, and refuses the variables (an old
+  Dockerfile then fails at the start rather than running without them), so a configuration is one config file.
+  This needs an engine image built after that change: with an older `:dev` the new engine config does not exist
+  and the engine does not start.
 
 **2026-11-30: for the runs after the full run of 2026-11-25.**
 * `clientLogLevel`: `warn` (was `error`). *Why:* the engine runs with `--lenient`, which turns a failing source into a
