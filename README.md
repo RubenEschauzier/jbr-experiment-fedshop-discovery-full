@@ -187,6 +187,12 @@ measured federation per kind, the images, the warnings).
 
 ## Changes
 
+**2026-12-01: `scripts/vary-scale.js` measures large federations.**
+* The file walk collects every file into one array, and the storages are counted from the documents per storage.
+  *Why:* x4 stopped after its generation with `Maximum call stack size exceeded`: the walk spread each subtree's
+  files into `push()`, which overflows the stack for a few hundred thousand files, and the storage count compared
+  every file with every other. A tree of 300,000 documents now takes 1.9 s.
+
 **2026-11-30: the generator, engine and jbr experiment package of 2026-11-30.**
 * `clientLogLevel`: `warn` (was `error`), as in the full experiment. *Why:* the engine runs with `--lenient`, which
   turns a failing source into a warning and goes on without its answer. At `error` these warnings were not kept, so a
