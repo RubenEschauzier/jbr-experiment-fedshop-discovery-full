@@ -3,15 +3,36 @@
     "https://linkedsoftwaredependencies.org/bundles/npm/jbr/^6.0.0/components/context.jsonld"
   ],
   "@id": "urn:jbr:fedshop-discovery-full-experiment-combinations",
-  "@type": "FullFactorialCombinationProvider",
+  "@type": "FractionalCombinationProvider",
   "commonGenerated": true,
-  "factors": {
-    "alg": [
-      "derived",
-      "derived-pattern-only",
-      "derived-extended-bound",
-      "adaptive-only",
-      "default"
-    ]
-  }
+  "combinations": [
+    {
+      "alg": "derived",
+      "form": "plain"
+    },
+    {
+      "alg": "derived-pattern-only",
+      "form": "plain"
+    },
+    {
+      "alg": "derived-extended-bound",
+      "form": "plain"
+    },
+    {
+      "alg": "adaptive-only",
+      "form": "plain"
+    },
+    {
+      "alg": "default",
+      "form": "plain"
+    },
+    {
+      "alg": "fedx",
+      "form": "federation"
+    },
+    {
+      "alg": "fedx-no-bind",
+      "form": "federation"
+    }
+  ]
 }
