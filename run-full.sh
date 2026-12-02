@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The full run (2026-11-25). Removes every image this experiment uses, so that prepare pulls the newest :dev
-# generator and engine images and rebuilds the client images on them; generates the combinations; prepares once
+# The full run (2026-11-25). Removes every image this experiment uses, so that prepare pulls the
+# template's generator image and the newest :dev engine image and rebuilds the client images on them; generates the combinations; prepares once
 # (-f: the data is regenerated once, the combinations share it); then runs all combinations.
 # Start detached: setsid nohup ./run-full.sh > output/run-full.log 2>&1 < /dev/null &
 # Progress: output/STATUS. Logs: output/generate-combinations.log, output/prepare.log, output/run.log.
@@ -14,7 +14,7 @@ failed() { [ "$1" -ne 0 ] || clean "$2" | grep -q "Errored"; }
 
 status "start (full run)"
 images=(
-  rubeneschauzier/fedshop-discovery-generator:dev
+  "$(sed -n 's/.*"generatorImage": "\([^"]*\)".*/\1/p' jbr-experiment.json.template)"
   rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev
   "$(sed -n 's/.*"virtuosoImage": "\([^"]*\)".*/\1/p' jbr-experiment.json.template)"
   $(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^jbr-experiment-fedshop-discovery-full-experiment-combination_')
