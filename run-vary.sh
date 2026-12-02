@@ -10,7 +10,7 @@
 # Arguments go to the script: --include <labels>, --force, --ignore-gate, --ignore-checks.
 #
 # Images: on a fresh start (no complete point yet) this removes every image the experiment uses, so that prepare
-# pulls the newest :dev generator and engine images and rebuilds the client images on them. Once a point is
+# pulls the template's generator image and the newest :dev engine image and rebuilds the client images on them. Once a point is
 # complete it keeps them: every point must come from the same generator and engine (the script checks both), so a
 # later run, such as x4 after x2, uses the images of the earlier points. --fresh-images removes them anyway; the
 # script then stops at the first point whose images differ from the complete points'.
@@ -30,7 +30,7 @@ complete=$(ls -d output-*/point.json 2>/dev/null | grep -v '\.replaced-' | wc -l
 status "start (vary pod size) ${args[*]:-}"
 if [ "$complete" -eq 0 ] || [ "$fresh" -eq 1 ]; then
   images=(
-    rubeneschauzier/fedshop-discovery-generator:dev
+    "$(sed -n 's/.*"generatorImage": "\([^"]*\)".*/\1/p' jbr-experiment.json.template)"
     rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev
     "$(sed -n 's/.*"virtuosoImage": "\([^"]*\)".*/\1/p' jbr-experiment.json.template)"
     $(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^jbr-experiment-fedshop-discovery-full-experiment-combination_')
