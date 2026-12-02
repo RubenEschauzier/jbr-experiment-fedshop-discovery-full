@@ -67,10 +67,10 @@ sites) still have their endpoint, so f = 0 is "known federation + traversal", no
 setsid nohup ./run-vary.sh > output/run-vary.log 2>&1 < /dev/null &
 ```
 
-`run-vary.sh` removes every image the experiment uses (so the first prepare pulls the newest `:dev` generator and
-engine images and rebuilds the client images on them), generates the combinations and runs every fraction with
-`npm run vary -- run`. The images are removed only once: all fractions must come from the same generator, or the
-fingerprint check stops the run. Progress is in `output/STATUS`.
+`run-vary.sh` removes every image the experiment uses (so the first prepare pulls the template's generator image and
+the newest `:dev` engine image and rebuilds the client images on them), generates the combinations and runs every
+fraction with `npm run vary -- run`. The images are removed only once: all fractions must come from the same
+generator, or the fingerprint check stops the run. Progress is in `output/STATUS`.
 
 ## Configurations
 
@@ -137,6 +137,26 @@ If a check fails, nothing is run, and a fingerprint that differs is kept in `fin
 `endpoint-fraction.json` is the fraction as generated. Per kind it gives the known and discoverable publishers, those with an endpoint, and the share of their products, offers or reviews behind one. For brands it also gives `poolFraction`, the same share over the products that shops and review sites deal in (`members.pool`). Over all discoverable publishers, including the reviewers, it gives `discoverableTripleFraction`. `coverage.csv` has one row per query instance: the discoverable publishers its answer needs (the workload analysis' `storages_needed`), how many of them have an endpoint, and which share of their triples.
 
 ## Changes
+
+**2026-12-02: the query services on one port, and a fixed server budget.**
+* Generator image `rubeneschauzier/fedshop-discovery-generator:0.4.0` (was `:dev` of 2026-11-30): every query service
+  of a Virtuoso container listens on one port, under its own host name, instead of on a port of its own; the engines
+  see the same URLs. *Why:* with a port per service the main Virtuoso container was overloaded under load: its log
+  reported `No Web Server threads available` and `System is under high load`, and it spent far more CPU per request.
+  In the n-pods axis at x0.5 (`experiment/vary-n-pods`), with the same data and requests, the main container's CPU
+  per query fell from 146 s to 9.8 s with pattern-only and from 195 s to 12.1 s with derived-extended-bound, and the
+  total time of each arm halved. At fraction 0 the main container serves no discovered services; from fraction 0.25
+  on it serves them as in the other experiments.
+  `run-vary.sh` now removes the template's generator image on a fresh start, not `:dev`.
+* `@rubeneschauzier/jbr-experiment-fedshop-discovery` `^0.6.0`, with `cpusDiscovered` `0-1`, `cpusKnown` `2-3` and
+  `cpusOther` `4-7` (the VMs have 8 cores): while serving, the main Virtuoso container and the Solid server share two
+  cores, the known Virtuoso container has two, and the engine (still capped at one core) and the proxy run on the
+  other four, never on the servers' cores. *Why:* without a limit, a configuration that moves work to the servers
+  could gain from a server larger than the client. The discovered publishers' documents and services share one
+  budget, so a configuration that asks more of the services leaves less for the documents; the known endpoints have
+  their own, as they are the same for every configuration. Cores rather than a CPU quota, as Virtuoso became slower
+  under a quota.
+* Results from before this date ran with a port per service and unpinned servers and are superseded.
 
 **2026-12-01: the arms differ in their engine config only.**
 * One Dockerfile, `input/dockerfiles/Dockerfile-client`, for every combination. `derived-extended-bound` imports the
