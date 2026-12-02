@@ -89,7 +89,8 @@ the components' peak memory stayed below 80% of the host's. `--ignore-gate` runs
 skipped, so `--include 4` after x2 runs only x4.
 
 `run-vary.sh` removes every image the experiment uses on a fresh start, so prepare pulls the template's generator
-image and the newest `:dev` engine image. Once a point is complete it keeps them, since every point must come from the same generator and
+image and the newest `:dev` engine image. Once a point is complete it keeps them, since every point must come from
+the same generator and
 engine; `--fresh-images` removes them anyway. Progress is in `output/STATUS`.
 
 ## Configurations
@@ -182,6 +183,17 @@ timeout, the queries that failed, each component's peak memory) and `point.json`
 measured federation per kind, the images, the warnings).
 
 ## Changes
+
+**2026-12-02: a fixed server budget.**
+* `@rubeneschauzier/jbr-experiment-fedshop-discovery` `^0.6.0`, with `cpusDiscovered` `0-1`, `cpusKnown` `2-3` and
+  `cpusOther` `4-7` (the VMs have 8 cores): while serving, the main Virtuoso container and the Solid server share two
+  cores, the known Virtuoso container has two, and the engine (still capped at one core) and the proxy run on the
+  other four, never on the servers' cores. *Why:* without a limit, a configuration that moves work to the servers
+  could gain from a server larger than the client. The discovered publishers' documents and services share one
+  budget, so a configuration that asks more of the services leaves less for the documents; the known endpoints have
+  their own, as they are the same for every configuration. Cores rather than a CPU quota, as Virtuoso became slower
+  under a quota.
+* Results from before this date ran with unpinned servers and are superseded.
 
 **2026-12-01: every point again, with the query services on one port and the FedX arms.**
 * Generator image `rubeneschauzier/fedshop-discovery-generator:0.4.0` (was `:dev` of 2026-11-30): every query service
