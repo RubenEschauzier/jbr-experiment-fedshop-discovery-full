@@ -12,6 +12,7 @@
   "configOverrides": "input/discovery-overrides.yaml",
   "queryForm": "%FACTOR-form%",
   "sourceNamespaces": true,
+  "reachedPublishers": "input/reached-publishers.json",
   "queryInstances": [],
   "endpointUrl": "http://localhost:3001/sparql",
   "proxyControlPort": 3999,
@@ -32,7 +33,7 @@
   "hookSparqlEndpoint": {
     "@id": "urn:jbr:fedshop-discovery-full-experiment:hookSparqlEndpoint",
     "@type": "HookSparqlEndpointComunica",
-    "dockerfileClient": "input/dockerfiles/Dockerfile-client",
+    "dockerfileClient": "input/dockerfiles/%FACTOR-dockerfile%",
     "resourceConstraints": {
       "@type": "StaticDockerResourceConstraints",
       "cpu_percentage": 100

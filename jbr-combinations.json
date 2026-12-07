@@ -8,31 +8,33 @@
   "combinations": [
     {
       "alg": "derived",
-      "form": "plain"
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
     },
     {
       "alg": "derived-pattern-only",
-      "form": "plain"
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
     },
     {
       "alg": "derived-extended-bound",
-      "form": "plain"
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
     },
     {
       "alg": "adaptive-only",
-      "form": "plain"
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
     },
     {
       "alg": "default",
-      "form": "plain"
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
     },
     {
-      "alg": "fedx",
-      "form": "federation"
-    },
-    {
-      "alg": "fedx-no-bind",
-      "form": "federation"
+      "alg": "fedx-baseline",
+      "form": "federation-reached",
+      "dockerfile": "Dockerfile-client-fedx-baseline"
     }
   ]
 }

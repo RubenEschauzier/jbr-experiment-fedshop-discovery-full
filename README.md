@@ -51,8 +51,11 @@ The combinations, in order (factors `alg` and `form`):
 | 2 | `derived-extended-bound` | derived full + extended blocks + bound composites: the final configuration |
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join |
-| 5 | `fedx` | FedX in Comunica: Comunica's own federation over every endpoint, no traversal: ASK source selection, exclusive groups, bound joins (blocks of 16) |
-| 6 | `fedx-no-bind` | as `fedx`, without the joins that send bindings to a source: every operation fetched whole and joined locally |
+| 7 | `fedx-baseline` (form `federation-reached`) | Comunica's own federation as released next (`next/minor`, default config), given only the endpoints traversal reached for the query: FedX's best case |
+
+The `dockerfile` factor is the client Dockerfile in `input/dockerfiles/`: `Dockerfile-client` (engine image `:dev`)
+for combinations 0–6, `Dockerfile-client-fedx-baseline` (engine image
+`rubeneschauzier/comunica-query-sparql-fedx-baseline:next-minor-be81488b86`) for combination 7.
 
 The `form` factor is the query form (the package's `queryForm`, 0.5.0 or later): `plain` for every traversal arm, `federation`
 for the FedX arms, which get every publisher's endpoint (known or not) as their sources and no documents, the
@@ -73,6 +76,40 @@ newest `:dev` engine image and rebuilds the client images on them), generates th
 `-f` (the data is regenerated once; the combinations share it) and runs all combinations.
 
 ## Changes
+
+**2026-12-07: FedX given the endpoints traversal reached (combination 7).**
+* Combination 7: `fedx-baseline` in the query form `federation-reached` (package `^0.7.0`), whose sources are only the
+  endpoints of the publishers listed for the instance in `input/reached-publishers.json`: those pattern-only
+  (combination 1) sent SPARQL requests to in the fedshop-full run of 2026-12-04, the same in every repetition and in
+  combinations 0–2. Made with the package's `fedshop-discovery-reached-publishers`, which refuses a list whose set differs between
+  repetitions; the list records each query's SHA-256, and `prepare` refuses it for a benchmark generated differently.
+  *Why:* with every endpoint (`federation`, 440 of them) 75–82% of FedX's executions on the scale axes ran out of
+  memory or time. Given for free exactly the endpoints it needs, FedX runs in its best case, not as a strawman. 8 of
+  16 templates (q01, q03, q04, q06, q12, q13, q14, q16) still get all 440, as traversal reached them all; a failure
+  there is a result. Combinations 5 and 6 stay listed but are not run.
+* Combination 7 runs Comunica's upcoming release, not the traversal engine: its own Dockerfile,
+  `Dockerfile-client-fedx-baseline`, on an image of `@comunica/query-sparql` built from `next/minor` at be81488b86
+  (6 Dec 2026, branch `fedx-baseline-delay-cap` of the fork) with the config `config-fedx-baseline.json`: Comunica's
+  default config with two changes. (1) The HTTP layer of the other arms: 80 ± 10 ms simulated latency per request
+  (`ActorHttpDelay`) and at most 512 open SPARQL requests (`ActorHttpLimitOpenSparql`, copied from ccqslt), instead
+  of the adaptive rate limit. (2) `countAvoidDuration` 0: by default an endpoint whose COUNT query failed or timed
+  out gets no COUNT queries for an hour, state that `-i` does not clear, so a timeout in one query would change the
+  plans of the next ones. Nothing else differs: source selection, joins and bound joins are upstream code.
+  *Why:* `next/minor` holds Comunica's federation-performance work as merged (bind-join blocks of 25 distinct values,
+  the optional bind-source join, batched ASK queries, among others), so FedX runs on the code that sends bound values
+  to endpoints efficiently, while latency and request cap match the other arms. Its command line drops
+  `--idp void`, a Solid option the plain engine lacks; the traversal arms use it only to turn Solid login off. The new
+  `dockerfile` factor is `Dockerfile-client` for combinations 0–6, so their generated experiments are unchanged.
+* `reachedPublishers` is set for every combination, so `input/reached-publishers.json` must exist before `prepare`.
+  It depends on the run of 2026-12-04: on the VM, with that run's output and `generated/` in place,
+
+  ```bash
+  npx fedshop-discovery-reached-publishers \
+    combinations/combination_1/output/proxy-stats.jsonl generated input/reached-publishers.json \
+    --from "fedshop-full 2026-12-04, combination 1 (pattern-only)"
+  ```
+
+  then `npx jbr prepare` without `-f`, and commit the list: later runs of combination 7 need this same file.
 
 **2026-12-02: the query services on one port, and a fixed server budget.**
 * Generator image `rubeneschauzier/fedshop-discovery-generator:0.4.0` (was `:dev` of 2026-11-30): every query service
