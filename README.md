@@ -51,11 +51,18 @@ The combinations, in order (factors `alg` and `form`):
 | 2 | `derived-extended-bound` | derived full + extended blocks + bound composites: the final configuration |
 | 3 | `adaptive-only` | traversal only: the same SteMs join and known federation members, no delegation (the floor) |
 | 4 | `default` | traversal only with Comunica's default join, and known federation members: the reference for the SteMs join |
-| 7 | `fedx-baseline` (form `federation-reached`) | Comunica's own federation as released next (`next/minor`, default config), given only the endpoints traversal reached for the query: FedX's best case |
+| 5 | `fedx-baseline` (form `federation-reached`) | Comunica's own federation as released next (`next/minor`, default config), given only the endpoints traversal reached for the query: FedX's best case |
+| 6 | `derived-extended-bound-claim-filter` | composite sources with the claim filter and known-endpoint delegation (2026-12-12) |
+| 7 | `derived-extended-bound-known-delegation` | composite sources with known-endpoint delegation, no claim filter (2026-12-12) |
+| 8 | `derived-pattern-only` (`log` true, `replication` 1) | pattern-only with the proxy's request log on, one repetition: records which documents traversal fetched (2026-12-17) |
 
 The `dockerfile` factor is the client Dockerfile in `input/dockerfiles/`: `Dockerfile-client` (engine image `:dev`)
-for combinations 0–6, `Dockerfile-client-fedx-baseline` (engine image
-`rubeneschauzier/comunica-query-sparql-fedx-baseline:next-minor-be81488b86`) for combination 7.
+for every combination but 5, `Dockerfile-client-fedx-baseline` (engine image
+`rubeneschauzier/comunica-query-sparql-fedx-baseline:next-minor-be81488b86`) for combination 5.
+
+The `log` factor is the package's `proxyRequestLog` (every request to `output/proxy-requests.jsonl`), the
+`replication` factor its `queryRunnerReplication` (measured repetitions, after one warm-up round): `false` and 6 for
+every combination but 8.
 
 The `form` factor is the query form (the package's `queryForm`, 0.5.0 or later): `plain` for every traversal arm, `federation`
 for the FedX arms, which get every publisher's endpoint (known or not) as their sources and no documents, the
@@ -76,6 +83,22 @@ newest `:dev` engine image and rebuilds the client images on them), generates th
 `-f` (the data is regenerated once; the combinations share it) and runs all combinations.
 
 ## Changes
+
+**2026-12-17: pattern-only with the request log (combination 8), and the factors `log` and `replication`.**
+* Two factors: `log` sets `proxyRequestLog`, `replication` sets `queryRunnerReplication`. Combinations 0–7 get
+  `false` and 6, as before: their generated experiments are byte for byte the same. Combination 8 is pattern-only
+  (`derived-pattern-only`, form `plain`) with `log` true and `replication` 1 (one warm-up round and one measured
+  repetition, so two executions per instance, about 1 h). It runs on the generation of 2026-12-04 that the other
+  combinations ran on (`run-c8-2026-12-17.sh`: `prepare -c 8` without `-f`, then `run -c 8`), on the engine `:dev`
+  already on the VM (sha256:249bde5c3bc1, as combinations 0, 6 and 7); pattern-only uses none of the engine's
+  changes since 2026-12-04.
+  *Why:* FedX (combination 5) gets only endpoints, so it can't reach the data of the publishers without one: the
+  reviewers (in q07, q08, q09 and q15) and the taxonomy (1–9 documents in 12 of the 16 templates). Answers that need it
+  are incomplete. To give FedX those documents as well, which documents traversal fetched for each instance has to be
+  known, and the run of 2026-12-04 kept no request log. The reviewers alone would be easy (one document per pod), but
+  the taxonomy holds 18,008 documents, of which traversal fetches only a few per instance.
+* The 2026-12-07 entry below calls the FedX combination "combination 7": it is combination 5 in
+  `jbr-combinations.json` (the table above is corrected).
 
 **2026-12-14: combinations 6, 0 and 7 rerun on the fixed engine.**
 * Combinations 6 (claim filter), 0 (derived full) and 7 (known-endpoint delegation), in that order, run again on the engine `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev` pushed 2026-12-14 (sha256:249bde5c3bc1, comunica-adaptive commit 4f18fc9247): `run-fix-2026-12-14.sh` on the VM (`prepare -c N`, then `run -c N`; each old output kept as `combinations/combination_N/output-before-fix-2026-12-14`; stops unless the client image is built on that engine image). Combinations 1–5 ran on the engine of 2026-12-04 and are not rerun: 1, 3, 4 and 5 have no composite sources; combination 2 (composite sources without the claim filter) has them, but the claim filter is part of the system, so combination 6 is the configuration that counts. No q02 row was lost on the 4 Dec engine (0 of 210 executions).
