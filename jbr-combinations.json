@@ -35,6 +35,16 @@
       "alg": "fedx-baseline",
       "form": "federation-reached",
       "dockerfile": "Dockerfile-client-fedx-baseline"
+    },
+    {
+      "alg": "derived-extended-bound-claim-filter",
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
+    },
+    {
+      "alg": "derived-extended-bound-known-delegation",
+      "form": "plain",
+      "dockerfile": "Dockerfile-client"
     }
   ]
 }

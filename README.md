@@ -77,6 +77,39 @@ newest `:dev` engine image and rebuilds the client images on them), generates th
 
 ## Changes
 
+**2026-12-14: combinations 6, 0 and 7 rerun on the fixed engine.**
+* Combinations 6 (claim filter), 0 (derived full) and 7 (known-endpoint delegation), in that order, run again on the engine `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev` pushed 2026-12-14 (sha256:249bde5c3bc1, comunica-adaptive commit 4f18fc9247): `run-fix-2026-12-14.sh` on the VM (`prepare -c N`, then `run -c N`; each old output kept as `combinations/combination_N/output-before-fix-2026-12-14`; stops unless the client image is built on that engine image). Combinations 1–5 ran on the engine of 2026-12-04 and are not rerun: 1, 3, 4 and 5 have no composite sources; combination 2 (composite sources without the claim filter) has them, but the claim filter is part of the system, so combination 6 is the configuration that counts. No q02 row was lost on the 4 Dec engine (0 of 210 executions).
+  *Why:* the engine of 2026-12-11 (sha256:1af4a20b0cbe) loses rows. The SteMs join created a composite source's operator without a cartesian list (`StemsAdaptiveJoinComponent#addCompositeSource`, `canBeCartesian = false`), so in a star joined only through a constant (FedShop q02's `<Product>`, q12's `<Offer>`) a tuple that arrives after a composite's tuple and shares no variable with it never joins it. On fedshop-full this lost q02 rows in combinations 0, 6 and 7 and q12's row in 18 of 30 executions of the claim filter. Also fixed: the join flagged a cartesian product only if a single pattern shared no variable with any other; two chains linked only by a constant were missed. Checked on fedshop-full before the restart (`~/missing-rows-2026-12-13/batch10.sh`).
+
+**2026-12-12: composite sources with the claim filter (combination 6) and with known-endpoint delegation (combination 7).**
+* Two configurations added after `fedx-baseline`, each composite sources (`derived-extended-bound`) with one change, both
+  engine configs from the engine `:dev` of 2026-12-11 (sha256:1af4a20b0cbe):
+  * `derived-extended-bound-claim-filter` (combination 6):
+    `config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound-claim-filter.json`. Composite
+    blocks are also delegated to the known endpoints, a known source is asked a pattern only once its composites have
+    answered, and the pattern requests leave out the data the accepted composites already claim (`claimFilter`,
+    `delegateToKnownSources`, `claimKnownSources`).
+  * `derived-extended-bound-known-delegation` (combination 7):
+    `...-extended-bound-known-delegation.json`. Composite blocks are also delegated to the known endpoints
+    (`delegateToKnownSources`), without the claim filter.
+  
+  Both read the known endpoints' namespaces from `sourceNamespaces`, which the workload already passes with every query.
+* On fedshop-full, `jbr generate-combinations` was run on the VM (combinations 0–5 came out unchanged). Then
+  `run-c6-2026-12-12.sh` and `run-c7-2026-12-12.sh` (`prepare -c N`, then `run -c N`, one after the other) run on the
+  same generation as combinations 0–5. Each script stops unless the client image is built on that engine image.
+  *Why:* these are the engine changes of 2026-12-11. The rerun of combination 0 below used the plain `derived` config,
+  which has neither change.
+
+**2026-12-11: derived full (combination 0) rerun with a new engine image.**
+* On fedshop-full only combination 0 was run again (`run-c0-2026-12-11.sh` on the VM: `prepare -c 0`, then `run -c 0`), on
+  the engine `rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev` pushed 2026-12-11
+  (sha256:1af4a20b0cbe). The script stops unless the rebuilt client image is built on that engine image. Combinations
+  1–5 keep the run of 2026-12-04; the old combination 0 output is in `combinations/combination_0/output-2026-12-04`.
+  *Why:* the engine changed (the claim filter and known-endpoint delegation, commit 8509995 of the link-traversal fork).
+  Both are opt-in and `derived` turns on neither, so this rerun tests neither change: derived full came out about
+  as fast as on 2026-12-04 (geometric mean of the per-template medians 1.02×). The changes are measured by combinations 6
+  and 7 (2026-12-12).
+
 **2026-12-07: FedX given the endpoints traversal reached (combination 7).**
 * Combination 7: `fedx-baseline` in the query form `federation-reached` (package `^0.7.0`), whose sources are only the
   endpoints of the publishers listed for the instance in `input/reached-publishers.json`: those pattern-only
