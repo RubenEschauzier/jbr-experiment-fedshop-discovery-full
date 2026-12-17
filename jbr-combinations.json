@@ -68,6 +68,13 @@
       "dockerfile": "Dockerfile-client",
       "log": true,
       "replication": 1
+    },
+    {
+      "alg": "fedx-baseline",
+      "form": "federation-reached-documents",
+      "dockerfile": "Dockerfile-client-fedx-baseline",
+      "log": false,
+      "replication": 6
     }
   ]
 }

@@ -55,10 +55,11 @@ The combinations, in order (factors `alg` and `form`):
 | 6 | `derived-extended-bound-claim-filter` | composite sources with the claim filter and known-endpoint delegation (2026-12-12) |
 | 7 | `derived-extended-bound-known-delegation` | composite sources with known-endpoint delegation, no claim filter (2026-12-12) |
 | 8 | `derived-pattern-only` (`log` true, `replication` 1) | pattern-only with the proxy's request log on, one repetition: records which documents traversal fetched (2026-12-17) |
+| 9 | `fedx-baseline` (form `federation-reached-documents`) | as 5, plus the documents of publishers without an endpoint that pattern-only fetched for the query (2026-12-17) |
 
 The `dockerfile` factor is the client Dockerfile in `input/dockerfiles/`: `Dockerfile-client` (engine image `:dev`)
-for every combination but 5, `Dockerfile-client-fedx-baseline` (engine image
-`rubeneschauzier/comunica-query-sparql-fedx-baseline:next-minor-be81488b86`) for combination 5.
+for every combination but 5 and 9, `Dockerfile-client-fedx-baseline` (engine image
+`rubeneschauzier/comunica-query-sparql-fedx-baseline:next-minor-be81488b86`) for combinations 5 and 9.
 
 The `log` factor is the package's `proxyRequestLog` (every request to `output/proxy-requests.jsonl`), the
 `replication` factor its `queryRunnerReplication` (measured repetitions, after one warm-up round): `false` and 6 for
@@ -83,6 +84,25 @@ newest `:dev` engine image and rebuilds the client images on them), generates th
 `-f` (the data is regenerated once; the combinations share it) and runs all combinations.
 
 ## Changes
+
+**2026-12-17: FedX given the documents traversal fetched as well (combination 9).**
+* Combination 9: `fedx-baseline` (same image and config as combination 5) in the query form
+  `federation-reached-documents` (package `^0.8.0`): the endpoints of combination 5, plus the documents of publishers
+  without an endpoint that pattern-only fetched for the instance, as plain document sources.
+* `input/reached-publishers.json` now has `documents` per instance, made from combination 8 (2026-12-17) with
+  `fedshop-discovery-reached-publishers ... --requests combinations/combination_8/output/proxy-requests.jsonl
+  --with-warmup` (GET, status 2xx, from publishers without an endpoint; the same in the warm-up and the measured
+  execution of every instance). Its `publishers` and query hashes are identical to the list of 2026-12-07 for all 78
+  instances, and `federation-reached` ignores `documents`, so combination 5's sources are unchanged.
+  Documents per instance: q07 1,242, q08 1,206–1,312, q15 1,314 (reviewers: storage root and profile each, and a few
+  taxonomy documents), q09 4, q02 10, 2–3 taxonomy documents in q01, q03, q04, q05, q10, q14 and q16, none in q06,
+  q11, q12 and q13.
+  *Why:* without the documents, FedX cannot reach the reviewers' and the taxonomy's data, so its answers to q02, q07,
+  q08, q09 and q15 were incomplete (q02, q08, q09 and q15 returned no rows in combination 5). With them, FedX gets
+  all the data pattern-only used, and its answers can be compared with complete ones.
+* Run with `run-c9-2026-12-17.sh`, after `run-c9-2026-12-17.sh smoke` (instance 0 of every template, no warm-up, one
+  repetition; output in `combinations/combination_9/output-smoke-2026-12-17`, not a result). The script stops unless
+  `prepare` leaves the existing query forms in `generated/queries` byte for byte the same.
 
 **2026-12-17: pattern-only with the request log (combination 8), and the factors `log` and `replication`.**
 * Two factors: `log` sets `proxyRequestLog`, `replication` sets `queryRunnerReplication`. Combinations 0–7 get
