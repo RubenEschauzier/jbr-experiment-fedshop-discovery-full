@@ -17,6 +17,7 @@ experiment (`experiment-link-traversal-derived-resource`), with `out-fragments/`
 ```bash
 ln -s ../experiment-link-traversal-derived-resource/generated solidbench   # where SolidBench is
 npm ci
+docker pull rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev   # jbr keeps a stale local :dev
 npm run jbr -- generate-combinations
 npm run jbr -- prepare     # converts SolidBench, writes the documents, loads Virtuoso, computes reference answers
 npm run jbr -- run         # or: npm run jbr -- run -c <combination>
@@ -74,3 +75,5 @@ IRIs, such as the person's profile.
 **2026-12-19: created.** *Why:* derived resources gave SolidBench little benefit. Its pods answer them with Comunica
 over HDT inside CSS, and FedShop, where composites pay off, has Virtuoso endpoints. This experiment tests whether
 the difference comes from the server.
+First run: SolidBench VM, 19 Dec, engine `:dev` 23e961 and jbr package 0.8.1 (as the FedShop ThreadsPerQuery-1
+reruns). A 4 Dec `:dev` left on the VM lacks the FedShop configs, hence the `docker pull` in Usage.
