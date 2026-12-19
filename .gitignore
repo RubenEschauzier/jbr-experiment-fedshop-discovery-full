@@ -8,3 +8,6 @@
 !/combinations/*/generated/.keep
 /combinations/*/output/*
 !/combinations/*/output/.keep
+/solidbench
+/combinations
+__pycache__/

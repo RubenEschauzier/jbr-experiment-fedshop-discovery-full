@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "fedshop-discovery-full-experiment",
+  "name": "jbr-experiment-solidbench-endpoints",
   "dependencies": {
     "@jbr-hook/sparql-endpoint-comunica": "^6.6.0",
     "@rubeneschauzier/jbr-experiment-fedshop-discovery": "^0.8.0",
