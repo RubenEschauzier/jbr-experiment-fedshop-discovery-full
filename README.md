@@ -80,6 +80,6 @@ the difference comes from the server.
 First run: SolidBench VM, 19 Dec, engine `:dev` 23e961 and jbr package 0.8.1 (as the FedShop ThreadsPerQuery-1
 reruns). A 4 Dec `:dev` left on the VM lacks the FedShop configs, hence the `docker pull` in Usage.
 
-**2026-12-20: short-7 references fixed.** *Why:* in the first run, derived full returned both rows of q15#3 but
-scored 0 of 2: the reference had Virtuoso's `0` where the engine answers `false`. That run's q15#3 scores are wrong in
+**2026-12-20: short-7 references fixed.** *Why:* in the first run, derived full returned 2 rows for q15#3 but
+scored 0 of 2: the reference had Virtuoso's `0` where the engine answers `false` (rows are not stored to confirm). That run's q15#3 scores are wrong in
 every configuration (the VM's `generated/` still has the old reference).
