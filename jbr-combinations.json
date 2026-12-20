@@ -10,7 +10,9 @@
       "derived-extended-bound-claim-filter",
       "default",
       "adaptive-only",
-      "derived-pattern-only"
+      "derived-pattern-only",
+      "derived-extended-bound-claim-filter-seed-prefetch",
+      "derived-pattern-only-seed-prefetch"
     ]
   }
 }

@@ -1,0 +1,11 @@
+{
+  "@context": [
+    "https://linkedsoftwaredependencies.org/bundles/npm/@comunica/actor-derived-resource-discover-seed-descriptions/^0.0.0/components/context.jsonld"
+  ],
+  "@id": "npmd:@comunica/actor-derived-resource-discover-seed-descriptions",
+  "@type": "Module",
+  "requireName": "@comunica/actor-derived-resource-discover-seed-descriptions",
+  "import": [
+    "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld"
+  ]
+}

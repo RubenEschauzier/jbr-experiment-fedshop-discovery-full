@@ -17,7 +17,6 @@ experiment (`experiment-link-traversal-derived-resource`), with `out-fragments/`
 ```bash
 ln -s ../experiment-link-traversal-derived-resource/generated solidbench   # where SolidBench is
 npm ci
-docker pull rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev   # jbr keeps a stale local :dev
 npm run jbr -- generate-combinations
 npm run jbr -- prepare     # converts SolidBench, writes the documents, loads Virtuoso, computes reference answers
 npm run jbr -- run         # or: npm run jbr -- run -c <combination>
@@ -29,9 +28,19 @@ npm run jbr -- run         # or: npm run jbr -- run -c <combination>
 | 1 | `default` | traversal with Comunica's default join |
 | 2 | `adaptive-only` | traversal only (SteMs join, no delegation) |
 | 3 | `derived-pattern-only` | pattern-only |
+| 4 | `derived-extended-bound-claim-filter-seed-prefetch` | derived full, seed prefetch |
+| 5 | `derived-pattern-only-seed-prefetch` | pattern-only, seed prefetch |
 
-These are the four configurations of the SolidBench experiment, with the FedShop experiment's engine configs. The
-order is the same as there.
+Combinations 0–3 are the four configurations of the SolidBench experiment, with the FedShop experiment's engine configs,
+in the same order. 4 and 5 add the seed prefetch: at query start the engine fetches the `.meta` of every container
+above the seed (as the SolidBench configs do), and takes up the endpoint it names when the seed arrives. Without it the
+seed's pod costs a round trip more: the seed, then the storage root it links to (`void:inDataset`), then the endpoint.
+
+The engine is the FedShop runs' `:dev` of 15 December, pinned by digest (`input/dockerfiles/Dockerfile-client`). The
+seed prefetch's actor (`actor-derived-resource-discover-seed-descriptions`, engine fork commit 11344e7) and configs
+are not in that image: `input/engine-seed-prefetch/` holds them compiled, and `additionalBinds` mounts them into the
+engine container, so no new image has to be published. The compiled actor calls the bus's `takeUpDescription`, the
+name this image has for `dereferenceDescription`.
 
 ## What `scripts/solidbench.py` does
 
@@ -83,3 +92,9 @@ reruns). A 4 Dec `:dev` left on the VM lacks the FedShop configs, hence the `doc
 **2026-12-20: short-7 references fixed.** *Why:* in the first run, derived full returned 2 rows for q15#3 but
 scored 0 of 2: the reference had Virtuoso's `0` where the engine answers `false` (rows are not stored to confirm). That run's q15#3 scores are wrong in
 every configuration (the VM's `generated/` still has the old reference).
+
+**2026-12-21: seed prefetch (combinations 4, 5), engine pinned.** *Why:* in the first run derived full gained less
+over traversal only than with CSS (whole answer 1.17× against 1.45×), and on instances under 5 s it was 1.46× slower
+than in the CSS run where traversal only was 1.17× slower: the CSS setup fetched the seed pod's `.meta` at query
+start, this one only after reading the seed. The `docker pull` step is gone: the digest pins the engine. The first run
+was stopped for a rerun of every combination with the fixed short-7 references.

@@ -1,0 +1,58 @@
+{
+  "@context": [
+    "https://linkedsoftwaredependencies.org/bundles/npm/componentsjs/^6.0.0/components/context.jsonld",
+    {
+      "npmd": "https://linkedsoftwaredependencies.org/bundles/npm/",
+      "cadrdsd": "npmd:@comunica/actor-derived-resource-discover-seed-descriptions/^0.0.0/",
+      "ActorDerivedResourceDiscoverSeedDescriptions": {
+        "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions",
+        "@prefix": true,
+        "@context": {
+          "args_mediatorDereferenceRdf": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDereferenceRdf"
+          },
+          "args_mediatorDerivedResourceDiscover": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDerivedResourceDiscover"
+          },
+          "args_name": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_name"
+          },
+          "args_bus": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_bus"
+          },
+          "args_busFailMessage": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_busFailMessage"
+          },
+          "args_beforeActors": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_beforeActors",
+            "@container": "@list"
+          },
+          "mediatorDereferenceRdf": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDereferenceRdf"
+          },
+          "mediatorDerivedResourceDiscover": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDerivedResourceDiscover"
+          },
+          "name": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_name"
+          },
+          "bus": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_bus"
+          },
+          "busFailMessage": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_busFailMessage"
+          },
+          "beforeActors": {
+            "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_beforeActors",
+            "@container": "@list"
+          }
+        }
+      },
+      "IActorDerivedResourceDiscoverSeedDescriptionsArgs": {
+        "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#IActorDerivedResourceDiscoverSeedDescriptionsArgs",
+        "@prefix": true,
+        "@context": {}
+      }
+    }
+  ]
+}

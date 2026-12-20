@@ -41,7 +41,12 @@
     },
     "configClient": "input/configs/config-client-%FACTOR-alg%.json",
     "contextClient": "input/context-client.json",
-    "additionalBinds": [],
+    "additionalBinds": [
+      "input/engine-seed-prefetch/package:/var/www/@comunica/query-sparql-link-traversal-solid/node_modules/@comunica/actor-derived-resource-discover-seed-descriptions:ro",
+      "input/engine-seed-prefetch/config/derived-resource-discover/actors/seed-descriptions.json:/var/www/@comunica/query-sparql-link-traversal-solid/node_modules/@comunica/config-query-sparql-link-traversal/config/derived-resource-discover/actors/seed-descriptions.json:ro",
+      "input/engine-seed-prefetch/config/configs-fedshop/config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound-claim-filter-seed-prefetch.json:/var/www/@comunica/query-sparql-link-traversal-solid/node_modules/@comunica/config-query-sparql-link-traversal/config/configs-fedshop/config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-extended-bound-claim-filter-seed-prefetch.json:ro",
+      "input/engine-seed-prefetch/config/configs-fedshop/config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-pattern-only-seed-prefetch.json:/var/www/@comunica/query-sparql-link-traversal-solid/node_modules/@comunica/config-query-sparql-link-traversal/config/configs-fedshop/config-fedshop-discovery-adaptive-derived-resources-hybrid-federation-pattern-only-seed-prefetch.json:ro"
+    ],
     "clientPort": 3001,
     "clientLogLevel": "warn",
     "queryTimeout": 180,

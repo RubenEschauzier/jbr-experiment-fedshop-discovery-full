@@ -1,4 +1,5 @@
-FROM rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources:dev
+# :dev of 2026-12-15 (23e961), pinned: the FedShop ThreadsPerQuery-1 reruns use it, and a stale local :dev is not used
+FROM rubeneschauzier/comunica-query-sparql-link-traversal-solid-derived-resources@sha256:23e961d17d4f3972be6d35b5f06c639ef7f9faec49cd4665007696dcd0fbc726
 
 ARG CONFIG_CLIENT
 ARG QUERY_TIMEOUT

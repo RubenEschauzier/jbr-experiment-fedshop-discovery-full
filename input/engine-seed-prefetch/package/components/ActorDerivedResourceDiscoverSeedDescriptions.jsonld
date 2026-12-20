@@ -1,0 +1,234 @@
+{
+  "@context": [
+    "https://linkedsoftwaredependencies.org/bundles/npm/@comunica/actor-derived-resource-discover-seed-descriptions/^0.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@comunica/core/^5.0.0/components/context.jsonld",
+    "https://linkedsoftwaredependencies.org/bundles/npm/@comunica/bus-derived-resource-discover/^0.0.0/components/context.jsonld"
+  ],
+  "@id": "npmd:@comunica/actor-derived-resource-discover-seed-descriptions",
+  "components": [
+    {
+      "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions",
+      "@type": "Class",
+      "requireElement": "ActorDerivedResourceDiscoverSeedDescriptions",
+      "extends": [
+        "cbdrd:components/ActorDerivedResourceDiscover.jsonld#ActorDerivedResourceDiscover"
+      ],
+      "comment": "A comunica Seed Descriptions Derived Resource Discover Actor.  Takes up the descriptions of the pods a seed document may lie in when that document is read: the `.meta` of every container above it, which the prefetch-derived-resources actor (`prefetchDescriptions`) started fetching before traversal. A seed whose pod is otherwise only found through a link, such as `void:inDataset`, then costs no round trip more than the seed itself.",
+      "parameters": [
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDereferenceRdf",
+          "range": "cc:components/Mediator.jsonld#Mediator",
+          "comment": "The mediator fetching the descriptions that were not prefetched."
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDerivedResourceDiscover",
+          "range": "cc:components/Mediator.jsonld#Mediator",
+          "comment": "The mediator discovering the resources in a description, which is the one of this bus."
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_name",
+          "range": "xsd:string",
+          "default": {
+            "@id": "rdf:subject"
+          },
+          "comment": "The name for this actor."
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_bus",
+          "range": {
+            "@type": "ParameterRangeGenericComponent",
+            "component": "cc:components/Bus.jsonld#Bus",
+            "genericTypeInstances": [
+              {
+                "@type": "ParameterRangeGenericComponent",
+                "component": "cc:components/Actor.jsonld#Actor",
+                "genericTypeInstances": [
+                  {
+                    "@type": "ParameterRangeGenericTypeReference",
+                    "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_I"
+                  },
+                  {
+                    "@type": "ParameterRangeGenericTypeReference",
+                    "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_T"
+                  },
+                  {
+                    "@type": "ParameterRangeGenericTypeReference",
+                    "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_O"
+                  },
+                  {
+                    "@type": "ParameterRangeGenericTypeReference",
+                    "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_TS"
+                  }
+                ]
+              },
+              {
+                "@type": "ParameterRangeGenericTypeReference",
+                "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_I"
+              },
+              {
+                "@type": "ParameterRangeGenericTypeReference",
+                "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_T"
+              },
+              {
+                "@type": "ParameterRangeGenericTypeReference",
+                "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_O"
+              },
+              {
+                "@type": "ParameterRangeGenericTypeReference",
+                "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_TS"
+              }
+            ]
+          },
+          "default": {
+            "@id": "cbdrd:components/ActorDerivedResourceDiscover.jsonld#ActorDerivedResourceDiscover_default_bus",
+            "@type": "cc:components/Bus.jsonld#Bus"
+          },
+          "comment": "The bus this actor subscribes to."
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_busFailMessage",
+          "range": {
+            "@type": "ParameterRangeUnion",
+            "parameterRangeElements": [
+              "xsd:string",
+              {
+                "@type": "ParameterRangeUndefined"
+              }
+            ]
+          },
+          "default": "No derived resource discover actor can read this document",
+          "comment": "The message that will be configured in the bus for reporting failures.  This message may be a template string that contains references to the executed `action`. For example, the following templated string is allowed: \"RDF dereferencing failed: no actors could handle ${action.handle.mediaType}\""
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_beforeActors",
+          "range": {
+            "@type": "ParameterRangeUnion",
+            "parameterRangeElements": [
+              {
+                "@type": "ParameterRangeArray",
+                "parameterRangeValue": {
+                  "@type": "ParameterRangeGenericComponent",
+                  "component": "cc:components/Actor.jsonld#Actor",
+                  "genericTypeInstances": [
+                    {
+                      "@type": "ParameterRangeGenericTypeReference",
+                      "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_I"
+                    },
+                    {
+                      "@type": "ParameterRangeGenericTypeReference",
+                      "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_T"
+                    },
+                    {
+                      "@type": "ParameterRangeGenericTypeReference",
+                      "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_O"
+                    },
+                    {
+                      "@type": "ParameterRangeGenericTypeReference",
+                      "parameterRangeGenericType": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__generic_TS"
+                    }
+                  ]
+                }
+              },
+              {
+                "@type": "ParameterRangeUndefined"
+              }
+            ]
+          },
+          "comment": "Actor that must be registered in the bus before this actor."
+        }
+      ],
+      "memberFields": [
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_mediatorDereferenceRdf",
+          "memberFieldName": "mediatorDereferenceRdf",
+          "range": "cc:components/Mediator.jsonld#Mediator"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_mediatorDerivedResourceDiscover",
+          "memberFieldName": "mediatorDerivedResourceDiscover",
+          "range": "cc:components/Mediator.jsonld#Mediator"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_constructor",
+          "memberFieldName": "constructor"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_test",
+          "memberFieldName": "test"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_run",
+          "memberFieldName": "run"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_isSeed",
+          "memberFieldName": "isSeed"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions__member_candidateDescriptions",
+          "memberFieldName": "candidateDescriptions"
+        }
+      ],
+      "constructorArguments": [
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args__constructorArgument",
+          "fields": [
+            {
+              "keyRaw": "mediatorDereferenceRdf",
+              "value": {
+                "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDereferenceRdf"
+              }
+            },
+            {
+              "keyRaw": "mediatorDerivedResourceDiscover",
+              "value": {
+                "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_mediatorDerivedResourceDiscover"
+              }
+            },
+            {
+              "keyRaw": "name",
+              "value": {
+                "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_name"
+              }
+            },
+            {
+              "keyRaw": "bus",
+              "value": {
+                "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_bus"
+              }
+            },
+            {
+              "keyRaw": "busFailMessage",
+              "value": {
+                "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_busFailMessage"
+              }
+            },
+            {
+              "keyRaw": "beforeActors",
+              "value": {
+                "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#ActorDerivedResourceDiscoverSeedDescriptions_args_beforeActors"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#IActorDerivedResourceDiscoverSeedDescriptionsArgs",
+      "@type": "AbstractClass",
+      "requireElement": "IActorDerivedResourceDiscoverSeedDescriptionsArgs",
+      "parameters": [],
+      "memberFields": [
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#IActorDerivedResourceDiscoverSeedDescriptionsArgs__member_mediatorDereferenceRdf",
+          "memberFieldName": "mediatorDereferenceRdf"
+        },
+        {
+          "@id": "cadrdsd:components/ActorDerivedResourceDiscoverSeedDescriptions.jsonld#IActorDerivedResourceDiscoverSeedDescriptionsArgs__member_mediatorDerivedResourceDiscover",
+          "memberFieldName": "mediatorDerivedResourceDiscover"
+        }
+      ],
+      "constructorArguments": []
+    }
+  ]
+}
