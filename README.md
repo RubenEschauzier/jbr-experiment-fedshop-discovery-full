@@ -57,7 +57,9 @@ step then writes the documents again. They are SolidBench's documents, except fo
 and q09–q15 are short-1–7, with SolidBench's 5 instances each. The queries are unchanged apart from their IRIs. The
 reference answers come from Virtuoso over the same graphs (short-3 matches SolidBench's exact answers 3/7/2/12/9).
 Rows are compared as sets: duplicate rows go unnoticed, and recall means little for the two templates with `LIMIT`
-(q08 discover-8, q10 short-2). q15 (short-7) has no answers: in SolidBench's data, none of its messages has a reply.
+(q08 discover-8, q10 short-2). Most q15 (short-7) instances have no answers, as few messages have a reply. Virtuoso
+returns the boolean short-7 binds as 0 or 1, so its reference answers are computed with `"true"`/`"false"` as plain
+strings, which the engine's `true`/`false` match.
 Tags whose IRI contains `:`, `?` or `/` can't be dereferenced, because SolidBench stores them under another file
 name. That costs q03#0 one of its 72 rows in every configuration. The engine starts at the documents of the query's
 IRIs, such as the person's profile.
@@ -77,3 +79,7 @@ over HDT inside CSS, and FedShop, where composites pay off, has Virtuoso endpoin
 the difference comes from the server.
 First run: SolidBench VM, 19 Dec, engine `:dev` 23e961 and jbr package 0.8.1 (as the FedShop ThreadsPerQuery-1
 reruns). A 4 Dec `:dev` left on the VM lacks the FedShop configs, hence the `docker pull` in Usage.
+
+**2026-12-20: short-7 references fixed.** *Why:* in the first run, derived full returned both rows of q15#3 but
+scored 0 of 2: the reference had Virtuoso's `0` where the engine answers `false`. That run's q15#3 scores are wrong in
+every configuration (the VM's `generated/` still has the old reference).

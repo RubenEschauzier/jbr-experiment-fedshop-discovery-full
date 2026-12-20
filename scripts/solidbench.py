@@ -100,7 +100,9 @@ def workload(solidbench, generated, image):
     (benchmark / "templates.json").write_text(json.dumps(names, indent=1))
     with virtuoso(benchmark, image) as endpoint:
         for instance in sorted(Path(benchmark, "workload").glob("q*/instance_*")):
-            variables, rows = select(endpoint, (instance / "plain.sparql").read_text())
+            # Virtuoso answers an xsd:boolean as the integer 0 or 1, the engine as false or true (short-7)
+            query = re.sub(r'"(true|false)"\^\^xsd:boolean', r'"\1"', (instance / "plain.sparql").read_text())
+            variables, rows = select(endpoint, query)
             for name in ("plain-results.csv", "results.csv"):
                 with open(instance / name, "w", newline="") as f:
                     csv.writer(f).writerows([variables, *rows])
