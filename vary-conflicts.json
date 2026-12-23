@@ -1,0 +1,10 @@
+{
+  "clean": "../fedshop-discovery-full-experiment/generated",
+  "reachedPublishers": "input/reached-publishers.json",
+  "jbr": [ "npm", "run", "jbr", "--" ],
+  "rates": [ 0, 0.1, 0.5 ],
+  "seed": 42,
+  "predicate": "http://www.w3.org/2000/01/rdf-schema#label",
+  "suffix": " (outdated)",
+  "stores": [ "vendor", "ratingsite" ]
+}

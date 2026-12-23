@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "fedshop-discovery-full-experiment",
+  "name": "fedshop-discovery-full-vary-conflicts",
   "dependencies": {
     "@jbr-hook/sparql-endpoint-comunica": "^6.6.0",
     "@rubeneschauzier/jbr-experiment-fedshop-discovery": "^0.8.0",
@@ -9,6 +9,9 @@
   },
   "scripts": {
     "jbr": "cross-env NODE_OPTIONS=--max-old-space-size=8192 jbr",
-    "validate": "jbr validate"
+    "validate": "jbr validate",
+    "vary": "node scripts/vary-conflicts.js",
+    "analyse": "node scripts/analyse-conflicts.js",
+    "test": "node --test test/*.test.js"
   }
 }

@@ -2,79 +2,14 @@
   "@context": [
     "https://linkedsoftwaredependencies.org/bundles/npm/jbr/^6.0.0/components/context.jsonld"
   ],
-  "@id": "urn:jbr:fedshop-discovery-full-experiment-combinations",
-  "@type": "FractionalCombinationProvider",
+  "@id": "urn:jbr:fedshop-discovery-full-vary-conflicts-combinations",
+  "@type": "FullFactorialCombinationProvider",
   "commonGenerated": true,
-  "combinations": [
-    {
-      "alg": "derived",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "derived-pattern-only",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "derived-extended-bound",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "adaptive-only",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "default",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "fedx-baseline",
-      "form": "federation-reached",
-      "dockerfile": "Dockerfile-client-fedx-baseline",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "derived-extended-bound-claim-filter",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "derived-extended-bound-known-delegation",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": false,
-      "replication": 6
-    },
-    {
-      "alg": "derived-pattern-only",
-      "form": "plain",
-      "dockerfile": "Dockerfile-client",
-      "log": true,
-      "replication": 1
-    },
-    {
-      "alg": "fedx-baseline",
-      "form": "federation-reached-documents",
-      "dockerfile": "Dockerfile-client-fedx-baseline",
-      "log": false,
-      "replication": 6
-    }
-  ]
+  "factors": {
+    "alg": [
+      "derived-pattern-only",
+      "derived-extended-bound-claim-filter",
+      "derived-extended-bound-claim-filter-retract-claimed"
+    ]
+  }
 }
