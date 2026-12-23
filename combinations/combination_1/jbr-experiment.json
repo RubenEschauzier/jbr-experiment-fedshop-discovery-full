@@ -7,7 +7,7 @@
   "@id": "urn:jbr:fedshop-discovery-full-vary-conflicts:combination_1",
   "@type": "ExperimentFedShopDiscovery",
   "generatorImage": "rubeneschauzier/fedshop-discovery-generator:0.4.0",
-  "virtuosoImage": "openlink/virtuoso-opensource-7@sha256:2c7453b3e401bca274f46972117a18cf1965c6b30afb9b8c86cb4340c0c9ba70",
+  "virtuosoImage": "openlink/virtuoso-opensource-7@sha256:c08d54120b8085234f8244951232553428e235543412e41d75705736a3026f1b",
   "fedshopConfig": "experiments/bsbm/snakefile/config.yaml",
   "configOverrides": "input/discovery-overrides.yaml",
   "dataGenerationCommand": "node \"$GENERATED/../scripts/inject-conflicts.js\" data",

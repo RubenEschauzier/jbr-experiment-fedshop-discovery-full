@@ -43,7 +43,8 @@ $ npm run vary -- run       # per rate: prepare, run the combinations, keep the 
 $ npm run analyse           # wrong and retracted rows per rate and configuration
 ```
 
-`run-vary.sh` does all of this after removing the engine image, so that the newest one is pulled. To prepare one rate by
+`run-vary.sh` does all of this after pulling the newest engine image and blocking the live web for the containers
+(`block-web.sh`). To prepare one rate by
 hand: `CONFLICT_RATE=0.1 npm run jbr -- prepare -f`.
 
 ## How the conflicts are made
@@ -82,4 +83,9 @@ A retraction is not part of the SPARQL results, so the precision that jbr report
   *Why:* to measure what happens when a claim is discovered late and other sources contradict it.
 * `jbr-combinations.json` has only the three configurations above. The factors `form`, `log`, `replication` and
   `dockerfile` are fixed to the values these have in the full experiment (`plain`, false, 6, `Dockerfile-client`).
+* `virtuosoImage` is the Ubuntu (glibc) image of Virtuoso 7.2.13 (sha256:c08d54120b80) instead of the Alpine one, and
+  `run-vary.sh` stops when the containers can reach the live web. *Why:* the Alpine image's memory allocator slows
+  Virtuoso down under load, and q11 waits for real websites. The main comparison was rerun the same way on this date.
+* `@rubeneschauzier/jbr-experiment-fedshop-discovery` `^0.8.1`. *Why:* it sets Virtuoso's `ThreadsPerQuery` to 1, as in
+  the main comparison.
 * Removed the run scripts of the full experiment. Its earlier changes are in the README on `master`.
